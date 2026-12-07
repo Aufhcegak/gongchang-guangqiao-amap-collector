@@ -2,8 +2,13 @@ name: Amap 24/7 Intersection Collector
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Number of 3-min rounds in this batch"
+        required: false
+        default: "14"
 
 permissions:
   contents: write
@@ -15,6 +20,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,10 +30,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Collect 1-light directional travel & status
+      - name: Collect 1-light directional travel & status (hourly batch)
         env:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
-        run: python collect_amap_traffic.py
+        run: python collect_amap_traffic.py --rounds ${{ inputs.rounds || '14' }} --interval 180
 
       - name: Commit and push updated CSVs
         run: |
@@ -38,7 +44,7 @@ jobs:
             echo "No data changes"
             exit 0
           fi
-          git commit -m "chore: append amap 1-light sample"
+          git commit -m "chore: append amap 1-light hourly batch"
           for i in 1 2 3; do
             if git push; then
               exit 0

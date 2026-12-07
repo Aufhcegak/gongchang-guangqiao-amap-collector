@@ -1,12 +1,12 @@
 """24/7 Cloud Amap collector (Beijing Time CST, 1-light verified anchors).
 
+Supports internal multi-round loop (--rounds N --interval S) so an hourly
+GitHub Actions cron job captures continuous 3-minute samples reliably.
 Reads AMAP_KEY strictly from environment variable AMAP_KEY (GitHub Secret).
-Appends one observation round per run to:
-- data/amap_directional_travel.csv
-- data/amap_traffic_status.csv
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import os
@@ -54,12 +54,7 @@ def append_rows(csv_path: Path, fieldnames: list[str], rows: list[dict]) -> None
         w.writerows(rows)
 
 
-def main() -> None:
-    key = os.environ.get("AMAP_KEY", "").strip()
-    if not key:
-        raise RuntimeError("AMAP_KEY environment variable is required")
-
-    anchors_doc = json.loads((HERE / "amap_anchors.json").read_text(encoding="utf-8"))
+def collect_once(key: str, anchors_doc: dict) -> None:
     directed_pairs = anchors_doc["directed_pairs"]
     center_loc = anchors_doc["center"]["location"]
     now_str = datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S")
@@ -147,7 +142,35 @@ def main() -> None:
         ],
         status_rows,
     )
-    print(f"[{now_str} CST] Appended {len(travel_rows)} travel + {len(status_rows)} status rows.")
+    print(f"[{now_str} CST] Appended {len(travel_rows)} travel + {len(status_rows)} status rows.", flush=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rounds", type=int, default=1)
+    parser.add_argument("--interval", type=int, default=180)
+    args = parser.parse_args()
+
+    key = os.environ.get("AMAP_KEY", "").strip()
+    if not key:
+        raise RuntimeError("AMAP_KEY environment variable is required")
+    anchors_doc = json.loads((HERE / "amap_anchors.json").read_text(encoding="utf-8"))
+
+    successes = 0
+    for idx in range(args.rounds):
+        t0 = time.monotonic()
+        try:
+            collect_once(key, anchors_doc)
+            successes += 1
+        except Exception as exc:
+            print(f"[round {idx + 1}/{args.rounds}] transient error: {exc}", flush=True)
+        if idx + 1 < args.rounds:
+            elapsed = time.monotonic() - t0
+            sleep_s = max(1.0, args.interval - elapsed)
+            time.sleep(sleep_s)
+
+    if successes == 0:
+        raise RuntimeError("All collection rounds failed in this batch")
 
 
 if __name__ == "__main__":
