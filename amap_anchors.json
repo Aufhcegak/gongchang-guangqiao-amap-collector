@@ -1,0 +1,82 @@
+{
+  "verified_at": "2026-12-07T13:46:47",
+  "center": {
+    "lon": 113.947874,
+    "lat": 22.794572,
+    "location": "113.947874,22.794572"
+  },
+  "directed_pairs": {
+    "W->E": {
+      "origin": "113.946293,22.793506",
+      "destination": "113.949599,22.795423",
+      "arm_offset_m": 200.0,
+      "right_shift_m": 14.0
+    },
+    "E->W": {
+      "origin": "113.949455,22.795638",
+      "destination": "113.946149,22.793721",
+      "arm_offset_m": 200.0,
+      "right_shift_m": 14.0
+    },
+    "S->N": {
+      "origin": "113.948821,22.792986",
+      "destination": "113.946698,22.796020",
+      "arm_offset_m": 200.0,
+      "right_shift_m": -14.0
+    },
+    "N->S": {
+      "origin": "113.946433,22.795905",
+      "destination": "113.948556,22.792871",
+      "arm_offset_m": 200.0,
+      "right_shift_m": 30.0
+    }
+  },
+  "initial_route_check": {
+    "W->E": {
+      "distance_m": 400,
+      "duration_s": 91,
+      "traffic_lights": 1,
+      "road_names": [
+        "公常路",
+        "公常路"
+      ],
+      "instructions": [
+        "沿公常路向东北行驶361米靠左",
+        "沿公常路向东北行驶39米到达目的地"
+      ]
+    },
+    "E->W": {
+      "distance_m": 396,
+      "duration_s": 103,
+      "traffic_lights": 1,
+      "road_names": [
+        "公常路辅路"
+      ],
+      "instructions": [
+        "沿公常路辅路途径公常路向西南行驶396米到达目的地"
+      ]
+    },
+    "S->N": {
+      "distance_m": 405,
+      "duration_s": 140,
+      "traffic_lights": 1,
+      "road_names": [
+        "光侨路"
+      ],
+      "instructions": [
+        "沿光侨路向西北行驶405米到达目的地"
+      ]
+    },
+    "N->S": {
+      "distance_m": 412,
+      "duration_s": 116,
+      "traffic_lights": 1,
+      "road_names": [
+        "光侨路"
+      ],
+      "instructions": [
+        "沿光侨路向东南行驶412米到达目的地"
+      ]
+    }
+  }
+}
