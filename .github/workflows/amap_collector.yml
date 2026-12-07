@@ -2,7 +2,7 @@ name: Amap 24/7 Intersection Collector
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       rounds:
