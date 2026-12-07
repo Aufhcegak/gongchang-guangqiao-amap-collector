@@ -1,0 +1,5 @@
+﻿timestamp_cst,direction,distance_m,duration_s,equiv_speed_kmh,traffic_lights,tmc_expedite_m,tmc_slow_m,tmc_congested_m,tmc_blocked_m,tmc_unknown_m
+2026-12-07 13:54:27,W->E,400,101,14.26,1,400,0,0,0,0
+2026-12-07 13:54:27,E->W,396,100,14.26,1,396,0,0,0,0
+2026-12-07 13:54:27,S->N,405,147,9.92,1,405,0,0,0,0
+2026-12-07 13:54:27,N->S,412,116,12.79,1,412,0,0,0,0
