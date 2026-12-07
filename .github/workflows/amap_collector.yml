@@ -8,7 +8,7 @@ on:
       rounds:
         description: "Number of 3-min rounds in this batch"
         required: false
-        default: "20"
+        default: "110"
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 62
+    timeout-minutes: 350
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,21 +30,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Collect 1-light directional travel & status (hourly batch)
-        env:
-          AMAP_KEY: ${{ secrets.AMAP_KEY }}
-        run: python collect_amap_traffic.py --rounds ${{ inputs.rounds || '20' }} --interval 180
-
-      - name: Commit and push updated CSVs
+      - name: Configure Git for checkpoint commits
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Collect 1-light directional travel & status (auto-flushing every 15 min)
+        env:
+          AMAP_KEY: ${{ secrets.AMAP_KEY }}
+        run: python collect_amap_traffic.py --rounds ${{ github.event_name == 'schedule' && '20' || inputs.rounds || '110' }} --interval 180 --git-flush-every 5
+
+      - name: Final safety commit and push
+        run: |
           git add data/*.csv
           if git diff --cached --quiet; then
-            echo "No data changes"
+            echo "No trailing data changes"
             exit 0
           fi
-          git commit -m "chore: append amap 1-light hourly batch"
+          git commit -m "chore: append amap 1-light batch (final)"
           for i in 1 2 3; do
             if git push; then
               exit 0

@@ -10,6 +10,7 @@ import argparse
 import csv
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -145,10 +146,33 @@ def collect_once(key: str, anchors_doc: dict) -> None:
     print(f"[{now_str} CST] Appended {len(travel_rows)} travel + {len(status_rows)} status rows.", flush=True)
 
 
+def git_flush(label: str) -> None:
+    try:
+        subprocess.run(["git", "add", "data/*.csv"], cwd=str(HERE), check=False)
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(HERE))
+        if diff.returncode == 0:
+            return
+        subprocess.run(
+            ["git", "commit", "-m", f"chore: append amap 1-light checkpoint ({label})"],
+            cwd=str(HERE),
+            check=True,
+        )
+        for _ in range(3):
+            res = subprocess.run(["git", "push"], cwd=str(HERE))
+            if res.returncode == 0:
+                print(f"[git_flush] Pushed checkpoint ({label})", flush=True)
+                return
+            subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=str(HERE), check=False)
+        print(f"[git_flush] Warning: push failed after retries ({label})", flush=True)
+    except Exception as exc:
+        print(f"[git_flush] Warning: {exc}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rounds", type=int, default=1)
     parser.add_argument("--interval", type=int, default=180)
+    parser.add_argument("--git-flush-every", type=int, default=0)
     args = parser.parse_args()
 
     key = os.environ.get("AMAP_KEY", "").strip()
@@ -164,10 +188,15 @@ def main() -> None:
             successes += 1
         except Exception as exc:
             print(f"[round {idx + 1}/{args.rounds}] transient error: {exc}", flush=True)
+        if args.git_flush_every > 0 and (idx + 1) % args.git_flush_every == 0:
+            git_flush(f"round {idx + 1}/{args.rounds}")
         if idx + 1 < args.rounds:
             elapsed = time.monotonic() - t0
             sleep_s = max(1.0, args.interval - elapsed)
             time.sleep(sleep_s)
+
+    if args.git_flush_every > 0:
+        git_flush("final")
 
     if successes == 0:
         raise RuntimeError("All collection rounds failed in this batch")
