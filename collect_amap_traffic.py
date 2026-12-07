@@ -111,39 +111,7 @@ def collect_once(key: str, anchors_doc: dict) -> None:
         ],
         travel_rows,
     )
-
-    # 2. Circle traffic status
-    ts = amap_get(
-        "https://restapi.amap.com/v3/traffic/status/circle",
-        {"location": center_loc, "radius": "600", "extensions": "all"},
-        key,
-    )
-    ti = ts.get("trafficinfo", {})
-    ev = ti.get("evaluation", {})
-    status_rows = []
-    for rd in ti.get("roads", []):
-        status_rows.append({
-            "timestamp_cst": now_str,
-            "road_name": rd.get("name", ""),
-            "direction": rd.get("direction", ""),
-            "road_status": rd.get("status", ""),
-            "speed_kmh": rd.get("speed", ""),
-            "angle": rd.get("angle", ""),
-            "area_expedite_pct": ev.get("expedite", ""),
-            "area_congested_pct": ev.get("congested", ""),
-            "area_blocked_pct": ev.get("blocked", ""),
-            "area_desc": ev.get("description", ""),
-        })
-
-    append_rows(
-        DATA_DIR / "amap_traffic_status.csv",
-        [
-            "timestamp_cst", "road_name", "direction", "road_status", "speed_kmh", "angle",
-            "area_expedite_pct", "area_congested_pct", "area_blocked_pct", "area_desc",
-        ],
-        status_rows,
-    )
-    print(f"[{now_str} CST] Appended {len(travel_rows)} travel + {len(status_rows)} status rows.", flush=True)
+    print(f"[{now_str} CST] Appended {len(travel_rows)} travel rows (driving v5 only).", flush=True)
 
 
 def git_flush(label: str) -> None:
