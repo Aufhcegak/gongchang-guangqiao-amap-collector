@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       rounds:
-        description: "Number of 3-min rounds in this batch"
+        description: "Number of 2-min rounds in this batch"
         required: false
-        default: "110"
+        default: "165"
 
 permissions:
   contents: write
@@ -35,10 +35,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Collect 1-light directional travel & status (auto-flushing every 15 min)
+      - name: Collect 1-light directional travel (2-min interval, auto-flushing every 14 min)
         env:
           AMAP_KEY: ${{ secrets.AMAP_KEY }}
-        run: python collect_amap_traffic.py --rounds ${{ github.event_name == 'schedule' && '20' || inputs.rounds || '110' }} --interval 180 --git-flush-every 5
+        run: python collect_amap_traffic.py --rounds ${{ github.event_name == 'schedule' && '30' || inputs.rounds || '165' }} --interval 120 --git-flush-every 7
 
       - name: Final safety commit and push
         run: |
